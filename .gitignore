@@ -1,1 +1,8 @@
 deprecated/
+.DS_Store
+__pycache__/
+*.pyc
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz

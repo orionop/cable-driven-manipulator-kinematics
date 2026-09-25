@@ -1,0 +1,20 @@
+Test sequences: 1398
+  200/1398 done
+  400/1398 done
+  600/1398 done
+  800/1398 done
+  1000/1398 done
+  1200/1398 done
+
+==================================================
+JACOBIAN PSEUDO-INVERSE IK BASELINE
+==================================================
+Mean:   82.40 mm
+Median: 87.71 mm
+p90:    99.90 mm
+  A: 75.75 mm
+  B: 87.04 mm
+  C: 83.27 mm
+  D: 83.53 mm
+Converged: 2/1398 (0.1%)
+MDN ActHist: mean=5.95  A=5.83  B=3.86  C=5.61  D=8.50

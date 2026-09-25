@@ -1,0 +1,40 @@
+Device: mps
+Total rows: 5619
+Cases: ['FlexBot_ST_A&C(+)_Combo', 'FlexBot_ST_A&C(-)_Combo', 'FlexBot_ST_A+B(+) & C+D(-)_Combo', 'FlexBot_ST_A+B(-) & C+D(+)_Combo', 'FlexBot_ST_A+D(+) & B+C(-)_Combo', 'FlexBot_ST_A+D(-)& B+C(+)_Combo', 'FlexBot_ST_B&D(+)_Combo', 'FlexBot_ST_B&D(-)_Combo']
+Sequences — Train: 4189  Test: 1398
+
+Model 1/5  seed=42
+    seed=42  epoch 100  val=0.36261  best=0.33784
+    seed=42  epoch 200  val=0.24388  best=0.24345
+    seed=42 early stop epoch 249
+
+Model 2/5  seed=7
+    seed=7  epoch 100  val=0.32530  best=0.32483
+    seed=7  epoch 200  val=0.23010  best=0.21839
+    seed=7  epoch 300  val=0.23430  best=0.18911
+    seed=7 early stop epoch 338
+
+Model 3/5  seed=13
+    seed=13  epoch 100  val=0.32518  best=0.28603
+    seed=13  epoch 200  val=0.20551  best=0.19264
+    seed=13  epoch 300  val=0.20036  best=0.17927
+    seed=13 early stop epoch 370
+
+Model 4/5  seed=99
+    seed=99  epoch 100  val=0.29158  best=0.27764
+    seed=99  epoch 200  val=0.26350  best=0.21443
+    seed=99 early stop epoch 248
+
+Model 5/5  seed=2024
+    seed=2024  epoch 100  val=0.26828  best=0.23670
+    seed=2024  epoch 200  val=0.16717  best=0.14763
+    seed=2024 early stop epoch 292
+
+==================================================
+FK LSTM ENSEMBLE (5x) TEST RESULTS
+==================================================
+Position (mm):  mean=18.03  median=9.07  p90=42.45  max=85.92
+Rotation MAE:   mean=0.0451  median=0.0307
+Workspace:  x=[-71,69]  y=[-112,118]  z=[-45,3] mm
+
+Saved: forward_lstm_*.pt  norm_pos_lstm.npy  metrics_new.json

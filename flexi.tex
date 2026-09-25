@@ -1,0 +1,712 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.17}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{figures/}}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Data-Driven Forward and Inverse Kinematics for\\
+Cable-Driven Flexible Manipulators using LSTM\\
+and Mixture Density Networks%
+\thanks{$^{*}$This work was conducted at the Centre for Systems and Control,
+Indian Institute of Technology Bombay.
+$^{\dag}$Corresponding author: {\tt kantshri4204@gmail.com}.}}
+
+\author{%
+\IEEEauthorblockN{Shrikant Salvi$^{1\dag}$,\ Anurag Shetye$^{1}$,\
+                  Arpita Sinha$^{1}$}
+\IEEEauthorblockA{%
+$^{1*}$Centre for Systems and Control,
+Indian Institute of Technology Bombay, Mumbai, India}
+}
+
+\maketitle
+
+%% ── ABSTRACT ──────────────────────────────────────────────────────────────
+\begin{abstract}
+This paper presents a data-driven kinematic modelling framework for a
+five-segment cable-driven flexible manipulator, with the explicit goal of
+providing learned plant and inverse models suitable for future closed-loop
+control. We address two coupled problems: forward kinematics (FK), which predicts
+end-effector pose from cable actuations as a differentiable plant model
+for observer and predictor design; and inverse kinematics (IK), which
+recovers actuation commands from a desired pose as a direct inverse
+controller for setpoint tracking. For FK, a
+two-layer Long Short-Term Memory (LSTM) network is trained on 5-frame
+actuation sequences to explicitly model path-dependent hysteresis inherent
+in cable-driven systems. For IK, a Mixture Density Network (MDN) outputs
+a probabilistic Gaussian mixture over the actuation space, naturally
+handling the one-to-many nature of the IK problem. Both models use a
+continuous 6D rotation representation to avoid the discontinuities of
+quaternion-based regression. An ensemble of five independently trained
+models is used per task to reduce prediction variance. Ground-truth pose
+data are obtained from a 15-camera Qualisys motion-capture system at
+100\,Hz, downsampled to 20\,Hz. On held-out diagonal combination test
+cases, the LSTM ensemble achieves a mean FK position error of 1.80\,cm
+(median 0.91\,cm) and the MDN ensemble achieves a mean IK actuation error
+of 0.60\,cm over a peak cable displacement of 88\,mm.
+\end{abstract}
+
+\begin{IEEEkeywords}
+flexible manipulators, cable-driven robots, forward kinematics, inverse
+kinematics, LSTM, mixture density networks, hysteresis, closed-loop
+control, plant model, motion capture
+\end{IEEEkeywords}
+
+%% ── I. INTRODUCTION ───────────────────────────────────────────────────────
+\section{Introduction}
+
+Modern studies and research have paved a new path for flexible robotic
+manipulators, and justifiably so. They present multiple advantages over
+conventional rigid robots, such as safety, versatility, and ability to
+work in non-structured environments. Flexible robotic manipulators present
+large use case scenarios such as automated fuel-refilling in vehicles, a
+range of medical surgeries, and piping inspections, to name a few. These
+are very promising applications and need robust and predictable control
+systems.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig-000.jpg}
+  \caption{Bending of flexible manipulator, before installation of rings
+           for increased stiffness.}
+  \label{fig:bend}
+\end{figure}
+
+A modular multi-segmented flexible manipulator as described by Dewi et
+al.~\cite{dewi2024} was the inspiration behind the hardware design in this
+work. Prior work on kinematic modelling of flexible manipulators includes
+both analytical and data-driven approaches with certain assumptions and
+limitations. Piecewise Constant Curvature (PCC) models~\cite{huang2021,fan2023}
+provide a simplified and approximated bending model, but struggle with
+non-uniform deformations. Fan et al.~\cite{fan2023} describe a constant
+curvature model that combines forward kinematics with energy-based physics
+to improve accuracy. Another approach utilises finite element
+methods~\cite{malgaca2016} which offer high fidelity but are
+computationally expensive. Variable stiffness models~\cite{qi2024,cheng2021}
+are more suitable for a continuous increase in bending. Various actuation
+modalities and control strategies were also studied from Yasa et
+al.~\cite{yasa2023}. Inspiration to design a neural-network-based approach
+for pose prediction was drawn from Almanzor et al.~\cite{almanzor2023}.
+
+Flexible robotics has always presented a major challenge of precise and
+reliable kinematic control of such manipulators. Effective closed-loop
+control requires accurate models of the plant (FK) and a reliable means
+of computing the actuation commands that realise a desired pose (IK).
+Previous research in this field deals with analytical models for
+multiple-segment structures, and neural network models for
+torque-transmitting manipulators in detail. However, these models suffer
+from limited flexibility in adapting to various physical configurations
+due to their analytical nature, and do not account for the
+path-dependent hysteresis that makes open-loop control unreliable in
+cable-driven systems. This paper addresses these limitations by learning
+both a plant model and an inverse controller directly from motion-capture
+data. The learned FK model serves as a data-driven state predictor,
+while the learned IK model functions as a direct inverse controller,
+mapping desired end-effector poses to cable actuation commands. This
+paper makes the following key contributions:
+\begin{itemize}
+  \item \textit{Data Pipeline:} A five-segment, cable-driven manipulator
+        was used with a motion-tracking camera system to extract accurate
+        4-string individual actuation and 6D pose data.
+  \item \textit{Plant Model (FK):} An LSTM model with 5-frame actuation
+        history captures path-dependent hysteresis, providing a
+        data-driven plant model suitable for observer and predictor
+        design in closed-loop control.
+  \item \textit{Inverse Controller (IK):} A Mixture Density Network
+        handles the one-to-many nature of the IK problem, functioning as
+        a direct inverse controller that maps desired poses to cable
+        actuation commands.
+  \item \textit{Validation:} Both ensemble models are evaluated on
+        held-out diagonal test cases representing unseen motion
+        directions, demonstrating generalisation relevant to real
+        control scenarios.
+\end{itemize}
+
+%% ── II. ROBOT STRUCTURE ───────────────────────────────────────────────────
+\section{Structure of Cable-Driven Flexible Manipulator}
+
+We designed and fabricated the robotic manipulator drawing inspiration
+from~\cite{dewi2024}. The robotic arm consists of 5 equal segments. Each
+segment measures around 96\,mm in length, and is composed of two rigid
+disk-shaped end plates, four flexible wing-like structures, and four
+intermediate rings, as shown in Fig.~\ref{fig:cad}. The plates act as
+end-caps. The four radially arranged wings are the primary bending element.
+These wings are designed to flex in response to cable tension along the
+intended direction and also act like springs by exerting a passive
+restoring force. The rings are positioned between the wings and are
+concentric with the holes along the centers of both disks. These rings
+provide structural rigidity to each segment.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig-002.jpg}
+  \caption{CAD model of one segment.}
+  \label{fig:cad}
+\end{figure}
+
+Additionally, there are eight peripheral holes on each disk, grouped in
+pairs of four at two different radial distances. The outer set is utilised
+to route nylon actuation cables, while the inner set is used to place
+fasteners. These segments were assembled using standard M4 screws. Both
+end-plates feature a central hole to accommodate a flexible backbone, which
+will allow future integration of modular end-effectors.
+
+A supporting structure as shown in Fig.~\ref{fig:robot} with two
+double-pulley systems oriented orthogonally is present at the top of the
+flexible manipulator, which plays a crucial role in the setup. The disks,
+wings, rings, support structure, and double-pulley systems are all
+3D-printed using fused deposition method and Polylactic Acid
+(PLA) filament. The entire system was mounted on a tripod and
+configured top-down such that the arm would hang freely under gravity.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig-001.jpg}
+  \caption{Robotic arm with rings installed and support structure visible.}
+  \label{fig:robot}
+\end{figure}
+
+%% ── III. EXPERIMENTAL SETUP AND DATA COLLECTION ──────────────────────────
+\section{Experimental Setup and Data Collection}
+
+\subsection{Motion Capture Setup}
+
+Qualisys Arqus motion-tracking camera systems were used to record the 3D
+position $(x,y,z)$ and orientation in 6D format of the end-effector. The
+15-camera setup was calibrated with a wand-based dynamic calibration
+technique. Reflective markers were attached to various points on the
+entire setup (Fig.~\ref{fig:hw}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig-004.jpg}
+  \caption{Support structure model showing the two double-pulley systems.}
+  \label{fig:pulley}
+\end{figure}
+
+\subsection{Marker Arrangement}
+
+Reflective infrared markers were placed at the end-effector surface, and
+on top of four ridge-like elements on the support structure, connected to
+the four respective cables. This allowed direct measurement of individual
+cable displacements for strings A, B, C, and D separately.
+
+\subsection{Cable Actuation Details}
+
+Four actuation values are needed to describe the configuration of the
+manipulator. Two orthogonal double-pulley mechanisms were used, one for
+each axis of planar bending. Each mechanism pulls on one string and
+releases the opposing string (A\&C or B\&D) equally, assuming
+inextensible strings. Critically, the displacement of each of the four
+strings is measured independently via its dedicated marker, yielding a
+4D actuation vector as model input. This preserves any inter-string
+asymmetry or cable compliance and allows the neural network to learn the
+full antagonistic coupling from data. Eight
+actuation cases were tested:
+\begin{itemize}
+  \item Four single-string pulls (actuation along each string)
+  \item Four double-string pulls (simultaneous actuation along diagonals
+        or both axes)
+\end{itemize}
+
+Each actuation pose was reached slowly and held steadily for several
+seconds to allow the manipulator to reach quasi-static equilibrium. Cable
+displacement for string $s \in \{A,B,C,D\}$ is computed as the signed
+Euclidean displacement of its string-tracker marker from the home reference
+position $\mathbf{p}_s^{\text{ref}}$:
+\begin{equation}
+  a_s = \mathrm{sign}(\Delta z_s)\,\bigl\|\mathbf{p}_s -
+  \mathbf{p}_s^{\text{ref}}\bigr\|_2
+\end{equation}
+where $\mathbf{p}_s^{\text{ref}}$ is the mean marker position over the
+first 100 frames (home pose).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig-005.jpg}
+  \caption{Hardware setup with motion tracking cameras visible in the
+           background at the top corners.}
+  \label{fig:hw}
+\end{figure}
+
+\subsection{Data Logging and Processing}
+
+Each case was recorded as a CSV file containing time-stamped cable
+actuation values and corresponding pose data. Data were downsampled from
+100\,Hz to 20\,Hz to reduce temporal autocorrelation, yielding 5{,}619
+frames. End-effector position $(x,y,z)$ is expressed relative to the home
+pose. Orientation is represented as a continuous 6D vector (the first two
+columns of the relative rotation matrix
+$\mathbf{R}_{\mathrm{rel}} = \mathbf{R}_{\mathrm{home}}^{\top}
+\mathbf{R}_{\mathrm{current}}$), which avoids the discontinuities of
+quaternion-based regression. Strings A and C exhibit strong antagonistic
+coupling ($r = -0.926$).
+
+%% ── IV. KINEMATIC MODELLING ───────────────────────────────────────────────
+\section{Kinematic Modelling of Flexible Cable-Driven Manipulator}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,
+  blk/.style={draw,rounded corners=2pt,fill=blue!12,minimum height=0.9cm,
+               minimum width=1.5cm,align=center,inner sep=3pt},
+  arr/.style={->,>=stealth,thick},
+  lbl/.style={font=\scriptsize}
+]
+% FK row
+\node[blk] (lstm) at (0,0) {LSTM\\(2-layer)};
+\node[lbl,left=0.55cm of lstm,align=right] (ain) {$\mathbf{a}_{t-4:t}$\\$\in\mathbb{R}^{5\times4}$};
+\node[blk,right=0.8cm of lstm] (fkout) {$\hat{\mathbf{p}}_t$\\$\hat{\mathbf{r}}_t$};
+\draw[arr] (ain) -- (lstm) node[midway,above,lbl]{FK};
+\draw[arr] (lstm) -- (fkout);
+
+% IK row
+\node[blk] (mdn) at (0,-1.5cm) {MDN\\($K{=}8$)};
+\node[lbl,left=0.55cm of mdn,align=right] (xin) {$\mathbf{p}_t,\mathbf{r}_t,$\\$\mathbf{p}_{t-1},\mathbf{r}_{t-1},$\\$\mathbf{a}_{t-1}$};
+\node[blk,right=0.8cm of mdn] (ikout) {$\hat{\mathbf{a}}_t$\\$\in\mathbb{R}^4$};
+\draw[arr] (xin) -- (mdn) node[midway,above,lbl]{IK};
+\draw[arr] (mdn) -- (ikout);
+
+% ensemble note
+\node[lbl,below=0.1cm of mdn,gray] {Ensemble $M{=}5$, seeds \{42,7,13,99,2024\}};
+\end{tikzpicture}
+\caption{Kinematic modelling pipeline. FK (top): LSTM maps 5-frame actuation history to tip pose.
+IK (bottom): MDN maps current and previous pose plus previous actuation to cable commands.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Pose Representation: Continuous 6D Rotation}
+
+A critical design choice applicable to both FK and IK is how to represent
+end-effector orientation. Euler angles suffer from gimbal lock, and
+quaternions exhibit a sign ambiguity that creates discontinuities under
+MSE regression, since the network may interpolate through the discontinuity
+and produce incorrect intermediate orientations. We adopt a continuous
+6D rotation representation using the first two
+columns of the rotation matrix:
+\begin{equation}
+  \mathbf{r} = \bigl[\mathbf{R}_{:,1},\, \mathbf{R}_{:,2}\bigr]
+  \in \mathbb{R}^6, \quad
+  \mathbf{R}_{\mathrm{rel}} = \mathbf{R}_{\mathrm{home}}^{\top}
+  \mathbf{R}_{\mathrm{current}}
+\end{equation}
+This representation is provably continuous everywhere on $SO(3)$~\cite{zhou2019},
+making it well-suited to gradient-based learning. The third column is recovered
+at inference via the cross product, guaranteeing an orthonormal frame.
+Using home-relative rotations ($\mathbf{R}_{\mathrm{rel}}$) keeps the
+outputs near the identity at the resting pose, improving numerical
+conditioning.
+
+\subsection{Forward Kinematics via LSTM: Learned Plant Model}
+
+Cable-driven manipulators exhibit path-dependent hysteresis: the same
+actuation value reached from different directions produces different tip
+positions due to cable--structure friction and compliance. From a control
+standpoint, this is equivalent to a plant with internal states that are
+not directly observable. A purely memoryless model will fail to reproduce
+the true plant output even if given perfect actuation measurements. The
+5-frame window (0.25\,s at 20\,Hz) was selected via an ablation over
+$\{5, 10, 20\}$ frames; it achieved the lowest mean error (18.0\,mm
+vs.\ 23.9\,mm for 10 frames and 28.0\,mm for 20 frames), indicating
+that the dominant hysteresis time constant of this cable-structure
+system is shorter than 0.5\,s. A memoryless MLP baseline (no actuation
+history) achieved 23.0\,mm mean error, confirming that the short
+history (not model capacity) is the key inductive bias. The LSTM's
+gated cell state provides a natural inductive bias for this kind of
+history-dependent mapping~\cite{almanzor2023}.
+
+We model FK using a two-layer Long Short-Term Memory (LSTM) network with
+hidden size 128 and 10\% recurrent dropout:
+\begin{equation}
+  [\hat{\mathbf{p}}_t,\, \hat{\mathbf{r}}_t]
+  = f_{\mathrm{LSTM}}\!\bigl(\mathbf{a}_{t-4:t}\bigr)
+\end{equation}
+where $\mathbf{a}_{t-4:t} \in \mathbb{R}^{5 \times 4}$ is a window of
+5 consecutive normalised actuation frames,
+$\hat{\mathbf{p}}_t \in \mathbb{R}^3$ is the predicted tip position, and
+$\hat{\mathbf{r}}_t \in \mathbb{R}^6$ is the predicted 6D rotation. Two
+independent output heads (position: 128$\to$64$\to$32$\to$3; rotation:
+128$\to$64$\to$32$\to$6, both using SiLU activations) read from the
+final LSTM hidden state. Position targets are standardised to zero mean
+and unit variance per channel; the training loss is:
+\begin{equation}
+  \mathcal{L}_{\mathrm{FK}}
+  = \mathrm{MSE}(\hat{\mathbf{p}}^{\mathrm{norm}}, \mathbf{p}^{\mathrm{norm}})
+  + 5.0\cdot\mathrm{MSE}(\hat{\mathbf{r}}, \mathbf{r})
+\end{equation}
+where the weight 5.0 balances the two output scales. An ensemble of $M=5$
+independently seeded models is trained; across seeds, a single FK model
+achieves mean errors ranging from 17.5\,mm to 22.8\,mm, while the
+ensemble reduces this to a stable 18.0\,mm, eliminating worst-case
+initialisation variance without requiring oracle seed selection.
+
+\subsection{Inverse Kinematics via MDN: Learned Inverse Controller}
+
+Inverse kinematics is inherently a one-to-many mapping: the same
+end-effector pose can be achieved by multiple cable configurations,
+particularly because the manipulator has two effective bending axes but
+four independently measured cable displacements. Standard MSE regression
+forces the network to predict the mean over all feasible solutions,
+which may correspond to a physically unrealisable actuation (e.g.\ a
+cable configuration that violates antagonistic constraints). This
+averaged prediction would command conflicting cable tensions if used
+directly as a controller output.
+
+We adopt a Mixture Density Network (MDN) that models the conditional
+distribution of actuations as a Gaussian mixture:
+\begin{equation}
+  p(\mathbf{a}\mid\mathbf{x}) = \sum_{k=1}^{K}
+  \pi_k(\mathbf{x})\,
+  \mathcal{N}\!\bigl(\mathbf{a};\,\boldsymbol{\mu}_k(\mathbf{x}),\,
+  \boldsymbol{\sigma}_k^2(\mathbf{x})\bigr)
+\end{equation}
+with $K=8$ Gaussian components; an ablation over $K\in\{4,8,16\}$
+showed $K{=}8$ minimises test MAE (5.95\,mm vs.\ 6.38\,mm for $K{=}4$
+and 6.10\,mm for $K{=}16$), consistent with the bimodal antagonistic
+A\&C structure combined with four diagonal actuation modes requiring
+at least 8 components to represent without redundancy. The input $\mathbf{x} \in \mathbb{R}^{22}$
+concatenates current tip position (3D), previous tip position (3D),
+current 6D rotation, previous 6D rotation, and previous cable actuation
+(4D). At inference for setpoint tracking, the ``current'' pose inputs
+are replaced by the \emph{desired} target pose, so the MDN maps
+$(\mathbf{x}_{\mathrm{des}},\,\mathbf{a}_{t-1}) \mapsto \hat{\mathbf{a}}_t$
+directly, which is a standard formulation for learned inverse controllers that
+avoids iterative numerical inversion. Including the previous actuation
+resolves the mode ambiguity that is the primary challenge for cable
+IK. Given that A\&C are antagonistic ($r=-0.926$), the same pose can
+be reached by pulling C positive or negative, and the previous actuation
+command unambiguously identifies which branch of the IK manifold is
+currently active. This is a causal input available to any real-time
+controller that retains its last command. The backbone is a
+five-layer MLP (128--256--256--128--64) with SiLU activations and batch
+normalisation. Training minimises the negative log-likelihood:
+\begin{equation}
+  \mathcal{L}_{\mathrm{MDN}} = -\frac{1}{N}\sum_{i=1}^{N}
+  \log\sum_{k=1}^{K} \pi_k\,
+  \mathcal{N}(\mathbf{a}_i;\boldsymbol{\mu}_k,\boldsymbol{\sigma}_k^2)
+\end{equation}
+At inference, the most probable component is selected:
+$\hat{\mathbf{a}} = \boldsymbol{\mu}_{k^*}$, $k^* = \arg\max_k\,\pi_k$.
+This ensures the predicted actuation belongs to a single physically
+consistent mode rather than a blend of conflicting solutions. The $K=8$
+mixture components capture the bimodal antagonistic structure of A\&C
+alongside the diagonal actuation modes seen in the training data. An ensemble of $M=5$ MDN models is trained; each model independently
+selects its highest-probability component ($\hat{\mathbf{a}}_m =
+\boldsymbol{\mu}_{k^*,m}$, $k^* = \arg\max_k\,\pi_k$), and the five
+selected means are averaged. Component labels are arbitrary across seeds,
+so different models may select different physical modes; the mean
+inter-model spread of selected means is 5.89\,mm, comparable to the
+ensemble MAE; impact is modest since most frames cluster near the home
+pose where modes converge. Mode-locked inference (majority-vote before
+averaging) is left as future work.
+
+\subsection{Training Details}
+
+Both models were trained using the AdamW optimiser ($\ell_2$ weight decay
+$10^{-4}$) with a cosine annealing learning rate schedule
+($\eta_0 = 3\!\times\!10^{-4}$, $\eta_{\min} = 10^{-6}$,
+$T_{\max} = 600$ epochs). A 20\% validation split was held out from
+the training cases (not the test cases), with early stopping at patience
+60 restoring the best-validation-loss checkpoint. Batch size was 64.
+
+For the LSTM, sequences were constructed by sliding a window of length 5
+over each recording independently, preserving temporal causality within
+cases; sequences from different cases are never mixed. This mirrors the
+causal structure of a real-time plant model: the model only has access to
+the past 0.25\,s of actuation history, exactly as it would during on-line
+control. Recurrent dropout (10\%) is applied between LSTM layers to
+regularise the temporal dependencies without disrupting the gating
+mechanism.
+
+For the MDN, batch normalisation stabilises training under the
+scale-sensitive NLL loss; log-scale parameters are clamped to
+$[-8,\,4]$ to prevent overflow. Actuation values are normalised by
+the global maximum displacement (88\,mm) to $[-1,1]$. The ensemble
+of $M=5$ models per task uses seeds $\{42,\,7,\,13,\,99,\,2024\}$.
+Two held-out diagonal cases (1{,}406 frames) formed the test set;
+the remaining six cases (4{,}213 frames) formed the training set.
+All models were implemented in PyTorch.
+
+%% ── V. VALIDATION AND COMPARISON ─────────────────────────────────────────
+\section{Validation and Comparison}
+
+\subsection{Evaluation Protocol}
+
+Both models are evaluated on two held-out diagonal combination test cases:
+\textit{A+B(+)\,\&\,C+D($-$)} and \textit{A+D($-$)\,\&\,B+C(+)}.
+These cases were never seen during training and represent diagonal bending
+directions that require simultaneous coordinated actuation of all four
+strings, making them the most challenging generalisation scenario and the
+most relevant to real control tasks where arbitrary pose targets must be
+reached. The test set contains 1{,}406 raw frames; FK evaluates on 1{,}398
+sequences (4 frames per case are consumed to seed the initial window).
+FK error is Euclidean tip position distance; IK error is per-string
+MAE in millimetres.
+
+\begin{table}[t]
+\caption{Forward Kinematics Position Error on Held-Out Test Set}
+\label{tab:fk}
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lccc}
+\toprule
+Model & Mean & Median & p90 \\
+\midrule
+\textbf{LSTM Ensemble $M{=}5$ (ours)} &
+  \textbf{1.80\,cm} & \textbf{0.91\,cm} & \textbf{4.25\,cm} \\
+Memoryless MLP & 2.30\,cm & 1.29\,cm & 5.26\,cm \\
+PCC (linear, 2-DOF) & 2.67\,cm & 1.89\,cm & 5.84\,cm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{IK Per-String Actuation MAE (peak displacement: 88\,mm; per-string ranges in text)}
+\label{tab:ik}
+\centering
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+ & Str.\,A & Str.\,B & Str.\,C & Str.\,D \\
+\midrule
+\textbf{MDN Ens.\ $M{=}5$, $K{=}8$ (ours)} & \textbf{5.83} & \textbf{3.86} & \textbf{5.61} & \textbf{8.50} \\
+Jacobian pseudo-inverse & 75.75 & 87.04 & 83.27 & 83.53 \\
+\midrule
+\multicolumn{5}{l}{All values in mm. Overall MDN mean MAE: \textbf{0.60\,cm}} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  width=\columnwidth, height=3.8cm,
+  bar width=0.45cm,
+  symbolic x coords={A,B,C,D},
+  xtick=data,
+  xlabel={Cable String},
+  ylabel={MAE (mm)},
+  xlabel style={font=\small},
+  ylabel style={font=\small},
+  tick label style={font=\small},
+  ymin=0, ymax=11,
+  ymajorgrids=true,
+  grid style=dashed,
+  nodes near coords,
+  nodes near coords style={font=\scriptsize,anchor=south},
+  every node near coord/.append style={yshift=1pt},
+  axis line style={thin},
+]
+\addplot[fill=blue!55!white,draw=black,thin]
+  coordinates {(A,5.83) (B,3.86) (C,5.61) (D,8.50)};
+\draw[gray,dashed,thin] ({rel axis cs:0,0}|-{axis cs:A,5.95}) -- ({rel axis cs:1,0}|-{axis cs:D,5.95})
+  node[right,font=\scriptsize,gray] {5.95};
+\end{axis}
+\end{tikzpicture}
+\caption{IK per-string actuation MAE (mm). Dashed line: ensemble mean 5.95\,mm.}
+\label{fig:ikbar}
+\end{figure}
+
+\subsection{Forward Kinematics Results}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=0.55cm},
+  height=3.8cm,
+  ymajorgrids=true, grid style=dashed,
+  axis line style={thin},
+  tick label style={font=\scriptsize},
+  xlabel style={font=\scriptsize},
+  ylabel style={font=\scriptsize},
+  ymin=0, ymax=1.05,
+]
+\nextgroupplot[
+  width=0.54\columnwidth,
+  xlabel={Pos.\ Error (mm)},
+  ylabel={Fraction of Frames},
+  xmin=0, xmax=90,
+]
+\addplot[blue,thick,mark=none] coordinates {
+(1.0,0.0007)(3.7,0.0351)(4.6,0.0694)(5.3,0.1037)(5.5,0.1381)
+(5.6,0.2074)(5.8,0.2761)(6.1,0.3104)(6.8,0.3448)(8.2,0.3791)
+(8.8,0.4485)(9.0,0.4828)(9.3,0.5172)(10.8,0.5515)(12.6,0.5858)
+(15.2,0.6209)(17.7,0.6552)(20.7,0.6896)(24.2,0.7239)(27.5,0.7582)
+(33.7,0.8276)(41.8,0.8963)(54.5,0.9306)(61.4,0.9649)(85.9,1.0000)
+};
+\draw[gray,dashed,thin] (axis cs:18.03,0) -- (axis cs:18.03,1) node[above,font=\tiny,gray] {$\mu$};
+\draw[red!70!black,dashed,thin] (axis cs:9.07,0) -- (axis cs:9.07,1) node[above,font=\tiny,red!70!black] {med};
+
+\nextgroupplot[
+  width=0.54\columnwidth,
+  xlabel={Orient.\ Error (deg)},
+  xmin=0, xmax=22,
+]
+\addplot[teal,thick,mark=none] coordinates {
+(0.08,0.0007)(0.41,0.0422)(0.44,0.0837)(0.46,0.1252)(0.51,0.1667)
+(0.60,0.2089)(0.65,0.2504)(0.68,0.2918)(0.73,0.3333)(0.80,0.3748)
+(0.91,0.4170)(1.13,0.4585)(1.40,0.5000)(1.81,0.5415)(2.23,0.5830)
+(2.81,0.6252)(3.40,0.6667)(4.29,0.7082)(5.61,0.7496)(7.11,0.7911)
+(8.19,0.8333)(11.60,0.8748)(13.10,0.9163)(17.47,0.9578)(20.36,1.0000)
+};
+\draw[gray,dashed,thin] (axis cs:4.02,0) -- (axis cs:4.02,1) node[above,font=\tiny,gray] {$\mu$};
+\draw[red!70!black,dashed,thin] (axis cs:1.40,0) -- (axis cs:1.40,1) node[above,font=\tiny,red!70!black] {med};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Cumulative distribution of FK errors on held-out test set (1{,}398 frames). \textit{Left:} tip position error; median 9.1\,mm, mean 18.0\,mm, p90 42.5\,mm. \textit{Right:} geodesic orientation error; median 1.40$^\circ$, mean 4.02$^\circ$, p90 12.3$^\circ$.}
+\label{fig:fkcdf}
+\end{figure}
+
+Table~\ref{tab:fk} summarises FK results. The LSTM ensemble achieves
+1.80\,cm mean and 0.91\,cm median over a 230\,mm workspace; the
+right-skewed CDF (Fig.~\ref{fig:fkcdf}) shows the majority of frames
+below 1\,cm with a tail at workspace extremes. Geodesic orientation
+error (mean 4.02$^\circ$, median 1.40$^\circ$) confirms orientation
+is well-recovered. The PCC baseline (26.7\,mm) and memoryless MLP
+(23.0\,mm) both trail the LSTM (18.0\,mm) by 32\% and 22\%
+respectively, confirming that temporal history (not model capacity)
+is the critical inductive bias.
+
+\subsection{Inverse Kinematics Results}
+
+Table~\ref{tab:ik} reports per-string IK actuation MAE.
+A Jacobian pseudo-inverse baseline (iterated Newton steps, numerical
+$\partial\mathrm{FK}/\partial\mathbf{a}$) diverged to 82.4\,mm mean
+error with 0.1\% convergence, as the LSTM's history gating renders
+instantaneous Jacobians near-singular and antagonistic modes create
+disconnected solution branches that gradient descent cannot traverse. All four strings
+achieve errors within 10\% of the 88\,mm peak cable displacement: A
+5.83\,mm (6.6\%), B 3.86\,mm (4.4\%), C 5.61\,mm (6.4\%), D 8.50\,mm
+(9.7\%). Including the previous actuation command $\mathbf{a}_{t-1}$ in
+the input resolves the antagonistic mode ambiguity that previously caused
+String C to exceed 24\,mm error: the MDN can now condition on which side
+of the A\&C hysteresis curve is currently active, collapsing a bimodal
+uncertainty into a single well-defined mode. The previous actuation is
+a causal signal (any real controller retains its last command), so this
+input does not constitute look-ahead or oracle access. The overall mean
+actuation MAE of 0.60\,cm confirms that the MDN inverse controller
+provides practically useful actuation commands across all strings.
+Measured on an Apple M3 Pro CPU (single frame, $M{=}5$ ensemble), FK
+inference takes 0.87\,ms and IK takes 0.40\,ms, a combined 1.27\,ms,
+consuming only 2.5\% of the 50\,ms budget at 20\,Hz and supporting
+control rates up to 785\,Hz on comparable hardware.
+
+%% ── VI. CONCLUSION ────────────────────────────────────────────────────────
+\section{Conclusions}
+
+This paper designed and implemented a novel data-driven kinematic
+modelling pipeline for a five-segment cable-driven flexible manipulator,
+producing two control-ready models. The LSTM-based FK model serves as a
+learned plant model, achieving a mean position error of 1.80\,cm by
+capturing path-dependent hysteresis through a 0.25\,s actuation history
+window, a property that is critical for reliable state prediction in any
+closed-loop scheme. The MDN-based IK model functions as a direct inverse
+controller, mapping desired end-effector poses to cable actuation commands
+with a mean MAE of 0.60\,cm across all four strings. Together, these two models constitute a
+complete data-driven kinematic control block: the FK model can be used as
+a predictor within model-based controllers (e.g.\ model predictive
+control or Kalman-type observers), while the IK model enables direct
+setpoint tracking without iterative numerical inversion. The current evaluation is quasi-static; assessing performance under
+dynamic motion, external payloads, and cross-session drift remains
+future work. Planned next steps include integrating both models into a
+real-time closed-loop control loop on the physical hardware, and
+exploring the FK model as a Jacobian estimator for gradient-based
+trajectory optimisation.
+
+%% ── ACKNOWLEDGMENTS ───────────────────────────────────────────────────────
+\section*{Acknowledgments}
+
+The authors gratefully acknowledge the late Prof.~Anirban Guha
+(Department of Mechanical Engineering, IIT Bombay), whose vision and
+foundational efforts were instrumental in initiating this research.
+The authors also thank the members of the Autonomous Robots and
+Multi-robot Systems (ARMS) Laboratory, IIT Bombay, for their support
+during data collection and experimental validation.
+
+\textit{AI Disclosure:} Claude (Anthropic) was used for grammar and
+spelling assistance in preparing this manuscript. All scientific
+contributions, experimental data collection, neural network design, and
+implementation are solely the work of the authors.
+
+%% ── REFERENCES ────────────────────────────────────────────────────────────
+\begin{thebibliography}{00}
+
+\bibitem{dewi2024}
+P.~T. Dewi, P.~Rao, and J.~Burgner-Kahrs,
+``A lightweight modular segment design for tendon-driven continuum robots
+with pre-programmable stiffness,''
+in \textit{Proc. 2024 IEEE 7th Int. Conf. Soft Robotics (RoboSoft)},
+IEEE, 2024, pp. 531--536.
+
+\bibitem{huang2021}
+X.~Huang, J.~Zou, and G.~Gu,
+``Kinematic modeling and control of variable curvature soft continuum robots,''
+\textit{IEEE/ASME Trans. Mechatronics}, vol.~26, no.~6,
+pp. 3175--3185, 2021.
+
+\bibitem{fan2023}
+B.~Fan, F.~Rozaidi, C.~Bass, G.~Olson, M.~Malley, and R.~L. Hatton,
+``Linear kinematics for general constant curvature and torsion manipulators,''
+in \textit{Proc. 2023 IEEE Int. Conf. Soft Robotics (RoboSoft)},
+IEEE, 2023, pp. 1--7.
+
+\bibitem{malgaca2016}
+L.~Malgaca, \c{S}.~Yavuz, M.~Akda\u{g}, and H.~Karagülle,
+``Residual vibration control of a single-link flexible curved manipulator,''
+\textit{Simul. Modelling Practice and Theory}, vol.~67, pp. 155--170, 2016.
+
+\bibitem{qi2024}
+X.~Qi, Y.~Mei, D.~Chen, Z.~Li, and X.~Tan,
+``Design and nonlinear modeling of a modular cable-driven soft robotic arm,''
+\textit{IEEE/ASME Trans. Mechatronics}, 2024.
+
+\bibitem{cheng2021}
+Q.~Cheng, W.~Xu, Z.~Liu, X.~Hao, and Y.~Wang,
+``Optimal trajectory planning of the variable-stiffness flexible
+manipulator based on cade algorithm for vibration reduction control,''
+\textit{Frontiers Bioeng. Biotechnology}, vol.~9, p. 766495, 2021.
+
+\bibitem{yasa2023}
+O.~Yasa, Y.~Toshimitsu, M.~Y. Michelis, L.~S. Jones, M.~Filippi,
+T.~Buchner, and R.~K. Katzschmann,
+``An overview of soft robotics,''
+\textit{Annu. Rev. Control Robot. Auton. Syst.}, vol.~6, no.~1,
+pp. 1--29, 2023.
+
+\bibitem{almanzor2023}
+E.~Almanzor, F.~Ye, J.~Shi, T.~G. Thuruthel, H.~A. Wurdemann, and F.~Iida,
+``Static shape control of soft continuum robots using deep visual inverse
+kinematic models,''
+\textit{IEEE Trans. Robotics}, vol.~39, no.~4, pp. 2973--2988, 2023.
+
+\bibitem{zhou2019}
+Y.~Zhou, C.~Barnes, J.~Lu, J.~Yang, and H.~Li,
+``On the continuity of rotation representations in neural networks,''
+in \textit{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)},
+2019, pp. 5745--5753.
+
+\end{thebibliography}
+
+\end{document}

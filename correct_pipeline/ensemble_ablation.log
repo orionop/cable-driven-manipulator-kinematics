@@ -1,0 +1,15 @@
+FK ablation (M=1 per seed vs M=5 ensemble):
+  M=1 seed=42: mean=22.79  median=13.08
+  M=1 seed=7: mean=18.42  median=8.10
+  M=1 seed=13: mean=17.72  median=10.28
+  M=1 seed=99: mean=19.30  median=10.53
+  M=1 seed=2024: mean=17.47  median=8.71
+  M=5 ensemble: mean=18.03  median=9.07
+
+IK ablation (M=1 per seed vs M=5 ensemble):
+  M=1 seed=42: mean=6.58mm
+  M=1 seed=7: mean=5.90mm
+  M=1 seed=13: mean=5.83mm
+  M=1 seed=99: mean=6.28mm
+  M=1 seed=2024: mean=5.90mm
+  M=5 ensemble: mean=5.95mm
