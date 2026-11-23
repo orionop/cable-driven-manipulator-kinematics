@@ -1,0 +1,24 @@
+=== Per-seed FK (test, mm) ===
+  seed=42: mean=22.79  median=13.08
+  seed=7: mean=18.42  median=8.10
+  seed=13: mean=17.72  median=10.28
+  seed=99: mean=19.30  median=10.53
+  seed=2024: mean=17.47  median=8.71
+  ensemble: mean=18.03  median=9.07
+=== Per-seed IK (test, actuation MAE mm) ===
+  seed=42: 6.58
+  seed=7: 5.90
+  seed=13: 5.83
+  seed=99: 6.28
+  seed=2024: 5.90
+=== MDN ensemble mode analysis (test) ===
+  spread of selected means: 1.53 mm
+  frames with members >10 mm apart: 43.0%
+  MAE mean-aggregation: 5.95 mm   medoid: 5.74 mm
+  on disagreement frames: mean-agg 12.05  medoid 11.61
+  on agreement frames:    mean-agg 1.35  medoid 1.32
+  medoid per-string: A=5.41  B=3.73  C=5.68  D=8.14
+=== Timing (Apple M3 Pro, torch 2.6.0, 5 threads) ===
+  FK ensemble: median 0.927 ms  p95 0.938 ms
+  IK ensemble: median 0.419 ms  p95 0.425 ms
+  IK K=16 ensemble: median 0.416 ms  p95 0.442 ms

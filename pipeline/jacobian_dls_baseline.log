@@ -1,0 +1,19 @@
+Lambda selection on 4189 TRAINING frames (warm start):
+  lambda=   1.0  train MAE=69.94 mm
+  lambda=   3.0  train MAE=71.36 mm
+  lambda=  10.0  train MAE=60.76 mm
+  lambda=  30.0  train MAE=33.74 mm
+  lambda= 100.0  train MAE=7.14 mm
+Selected lambda = 100.0
+
+Test frames: 1398
+
+[dls_cold]  MAE mean=17.03 mm  median=20.98 mm
+  per-string: A=15.97  B=8.39  C=28.13  D=15.64
+  converged (<1.0 mm): 0.1%   FK residual mean=17.71 mm
+
+[dls_warm]  MAE mean=6.32 mm  median=2.37 mm
+  per-string: A=11.00  B=4.13  C=2.18  D=7.97
+  converged (<1.0 mm): 0.1%   FK residual mean=17.62 mm
+
+Saved: jacobian_dls_baseline.json

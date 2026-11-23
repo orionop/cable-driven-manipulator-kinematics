@@ -1,0 +1,47 @@
+/* Adapted from the Nerfies project page (CC BY-SA 4.0). */
+:root { --ink: #222; --muted: #5a5a5a; --accent: #0072B2; --alt: #f5f6f8; --rule: #e4e6ea; }
+body { font-family: 'Noto Sans', sans-serif; color: var(--ink); background: #fff; }
+.publication-title { font-family: 'Google Sans', sans-serif !important; font-weight: 400 !important; line-height: 1.25; }
+.publication-title .title-sub { font-size: 0.78em; }
+.publication-authors { font-family: 'Google Sans', sans-serif; margin-top: .8rem; }
+.publication-authors:not(.affiliations) .author-block { color: hsl(204, 86%, 53%); }
+.publication-links .button { font-family: 'Google Sans', sans-serif; }
+.title, .subtitle, h2, h3 { font-family: 'Google Sans', sans-serif !important; }
+.title.is-3 { font-weight: 400; }
+.publication-authors .author-block { display: inline-block; margin: 0 .25rem; }
+.affiliations { color: var(--muted); }
+.affiliations .author-block { display: block; }
+.venue { margin-top: .5rem; color: var(--accent); font-weight: 500; }
+.publication-links { margin-top: 1.2rem; }
+.link-block { display: inline-block; margin: .25rem .2rem; }
+.teaser .hero-body { padding-top: 0; padding-bottom: 1.5rem; }
+.teaser img { width: 100%; border-radius: 8px; display: block; }
+.teaser .subtitle { margin-top: 1rem; font-size: 1.1rem; color: var(--muted); }
+.section.alt { background: var(--alt); }
+.title.is-3 { font-family: 'Google Sans', 'Noto Sans', sans-serif; }
+img.figure { width: 100%; display: block; margin: .5rem auto; background: #fff; border-radius: 6px; }
+img.figure.narrow { max-width: 760px; margin-top: 2rem; }
+.caption { font-size: .9rem; color: var(--muted); margin-bottom: 1.5rem; }
+.stats { margin-top: 1.5rem; }
+.stat { font-family: 'Google Sans', sans-serif; font-size: 2rem; font-weight: 500; color: var(--accent); }
+.stat-label { color: var(--muted); font-size: .9rem; }
+.method-cards { margin-top: 1rem; }
+.method-cards .column, .findings .column { background: #fff; border: 1px solid var(--rule); border-radius: 8px; margin: .4rem; padding: 1rem 1.1rem; }
+.section.alt .findings .column { background: #fff; }
+.ensemble-note { color: var(--muted); font-size: .9rem; margin-top: .6rem; }
+.table { font-size: .9rem; }
+.table tr.ours td { background: #eaf3fa; }
+pre { background: #fff; border: 1px solid var(--rule); border-radius: 6px; font-size: .85rem; }
+.footer { background: #fff; padding: 2rem 1.5rem; color: var(--muted); font-size: .85rem; }
+@media (max-width: 768px) {
+  .stat { font-size: 1.6rem; }
+  .table { font-size: .78rem; }
+  .table-wrap { overflow-x: auto; }
+}
+img.cad { max-height: 380px; width: auto; margin: 0 auto; display: block; border-radius: 6px; }
+@media (max-width: 768px) {
+  .teaser img { max-height: 60vh; object-fit: contain; }
+  .publication-title { font-size: 2rem !important; }
+}
+.publication-authors .author-block a, .publication-authors .author-block a:visited { color: hsl(204, 86%, 53%) !important; } .publication-authors .author-block a:hover { text-decoration: underline; }
+.publication-links a.button:not([href]) { cursor: default; }

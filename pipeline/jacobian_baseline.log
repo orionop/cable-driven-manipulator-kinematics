@@ -1,0 +1,11 @@
+Test frames: 1398   max_act: 87.99 mm
+
+[jac_cold]  MAE mean=85.10 mm  median=88.08 mm
+  per-string: A=80.21  B=85.38  C=91.65  D=83.13
+  converged (<1.0 mm): 0.3%   FK residual mean=17.45 mm
+
+[jac_warm]  MAE mean=83.13 mm  median=88.05 mm
+  per-string: A=77.66  B=85.07  C=87.33  D=82.45
+  converged (<1.0 mm): 0.3%   FK residual mean=17.41 mm
+
+Saved: jacobian_baseline.json

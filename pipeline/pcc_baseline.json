@@ -1,0 +1,9 @@
+{
+  "pcc_k_rad_per_mm": -0.004517322555434908,
+  "pcc_train_mean_mm": 30.261244051728518,
+  "pcc_test_mean_mm": 26.487214166759735,
+  "pcc_test_median_mm": 20.37077116284278,
+  "pcc_test_p90_mm": 53.374280082013875,
+  "pcc_test_max_mm": 104.54326968726812,
+  "pcc_test_n": 1398
+}

@@ -1,0 +1,19 @@
+{
+  "jac_test_n": 1398,
+  "jac_cold_mae_mean_mm": 85.09589385986328,
+  "jac_cold_mae_median_mm": 88.07910919189453,
+  "jac_cold_converged_pct": 0.28612303733825684,
+  "jac_cold_pos_residual_mean_mm": 17.450485229492188,
+  "jac_cold_A_mm": 80.21266174316406,
+  "jac_cold_B_mm": 85.38451385498047,
+  "jac_cold_C_mm": 91.65155029296875,
+  "jac_cold_D_mm": 83.13483428955078,
+  "jac_warm_mae_mean_mm": 83.12857818603516,
+  "jac_warm_mae_median_mm": 88.04996490478516,
+  "jac_warm_converged_pct": 0.28612303733825684,
+  "jac_warm_pos_residual_mean_mm": 17.406457901000977,
+  "jac_warm_A_mm": 77.65989685058594,
+  "jac_warm_B_mm": 85.06988525390625,
+  "jac_warm_C_mm": 87.33465576171875,
+  "jac_warm_D_mm": 82.44989776611328
+}

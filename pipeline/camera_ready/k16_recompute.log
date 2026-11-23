@@ -1,0 +1,11 @@
+=== IK K=16 ensemble, test (n=1406) ===
+  MAE mean=6.10  median=2.88  p90=17.11  max=19.16 mm
+  per-string: A=6.02 (6.8%)  B=4.37 (5.0%)  C=6.01 (6.8%)  D=7.99 (9.1%)
+  per-seed: 42=6.03  7=6.65  13=6.33  99=6.07  2024=6.12
+=== Mode analysis ===
+  spread: pairwise L2 6.26 mm, per-string 2.59 mm
+  disagreement frames (>10 mm): 34.4%
+  mean-agg 6.10  medoid 6.08  (disagreement frames: 14.03 vs 13.90)
+  medoid per-string: A=5.49  B=4.85  C=5.64  D=8.33
+=== IK->FK round trip (n=1396) ===
+  mean=18.02  median=9.08  p90=42.42 mm

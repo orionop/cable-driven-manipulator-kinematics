@@ -1,0 +1,8 @@
+Train frames: 4213  Test frames: 1398
+==================================================
+PCC FK BASELINE (reimplemented, see header)
+==================================================
+k = -0.00452 rad/mm
+Train mean: 30.26 mm
+Test  mean: 26.49 mm  median: 20.37  p90: 53.37  max: 104.54  (n=1398)
+Saved: pcc_baseline.json

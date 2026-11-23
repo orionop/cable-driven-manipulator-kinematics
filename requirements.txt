@@ -1,0 +1,7 @@
+numpy==1.26.4
+pandas==2.1.4
+scipy==1.12.0
+scikit-learn==1.6.1
+torch==2.6.0
+matplotlib
+# hardware/ only: qtm (Qualisys real-time SDK) for FlexBot_Calibrate.py

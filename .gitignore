@@ -1,8 +1,17 @@
-deprecated/
+# Archived drafts, legacy scripts and unused data (kept locally, not released)
+archive/
+# OS / editor
 .DS_Store
+.vs/
+.vscode/
+# Python
 __pycache__/
 *.pyc
+# LaTeX build files
 *.aux
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+*.out
+*.log.tex
+paper/*.log

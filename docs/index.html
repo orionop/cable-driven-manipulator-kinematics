@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Data-driven forward and inverse kinematics for a five-segment cable-driven flexible manipulator: an LSTM plant model and a Mixture Density Network inverse model learned from motion capture.">
+  <title>Data-Driven Kinematic Modelling of Cable-Driven Flexible Manipulators</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/index.css?v=2">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦾</text></svg>">
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">Data-Driven Kinematic Modelling<br><span class="title-sub">of Cable-Driven Flexible Manipulators</span></h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Shrikant Salvi<sup>1,2</sup>,</span>
+            <span class="author-block"><a href="https://anuragshetye-site.vercel.app">Anurag Shetye</a><sup>1</sup>,</span>
+            <span class="author-block">Vaibhav Narwane<sup>2</sup>,</span>
+            <span class="author-block">Arpita Sinha<sup>1</sup></span>
+          </div>
+          <div class="is-size-6 publication-authors affiliations">
+            <span class="author-block"><sup>1</sup>Centre for Systems and Control, Indian Institute of Technology Bombay</span>
+            <span class="author-block"><sup>2</sup>Department of Mechanical Engineering, K. J. Somaiya College of Engineering</span>
+          </div>
+          <div class="is-size-6 venue">Indian Control Conference (ICC)</div>
+
+          <div class="publication-links">
+            <span class="link-block">
+              <a class="button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a class="button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="#bibtex" class="button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fas fa-quote-right"></i></span><span>BibTeX</span>
+              </a>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="columns is-vcentered is-centered teaser-pair">
+        <div class="column is-5"><img src="static/images/robot.jpg" alt="The five-segment cable-driven flexible manipulator with its pulley and servo drive"></div>
+        <div class="column is-6"><img src="static/images/bending.jpg" alt="The manipulator bending under cable actuation"></div>
+      </div>
+      <h2 class="subtitle has-text-centered">
+        A five-segment cable-driven flexible manipulator. We learn its <b>forward kinematics</b> with an LSTM
+        and its <b>inverse kinematics</b> with a Mixture Density Network, from motion-capture data alone.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            This paper presents a data-driven kinematic modelling framework for a five-segment cable-driven
+            flexible manipulator, providing learned plant and inverse models intended for model-based control.
+            For forward kinematics (FK), a two-layer Long Short-Term Memory (LSTM) network is trained on 5-frame
+            actuation sequences to capture history-dependent behaviour of the cable-driven structure. For inverse
+            kinematics (IK), a Mixture Density Network (MDN) outputs a probabilistic Gaussian mixture over the
+            actuation space, naturally handling the one-to-many nature of the IK problem. Both models use a
+            continuous 6D rotation representation to avoid the ambiguities in quaternion representation, and an
+            ensemble of five independently trained models per task to reduce prediction variance. Ground-truth
+            pose data are obtained from a 15-camera Qualisys motion-capture system at 100&nbsp;Hz.
+          </p>
+          <p>
+            On held-out diagonal combination test cases, the LSTM ensemble achieves a mean FK position error of
+            18.0&nbsp;mm (median 9.1&nbsp;mm) and the MDN ensemble achieves a mean IK actuation error of 6.1&nbsp;mm.
+            A model-in-the-loop IK&rarr;FK roundtrip evaluation shows the IK ensemble adds no measurable error
+            above the FK model's own 18.0&nbsp;mm prediction floor, indicating the two learned models are mutually
+            consistent; validation on the physical robot in closed loop remains future work.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns is-centered stats">
+      <div class="column has-text-centered"><p class="stat">18.0&nbsp;mm</p><p class="stat-label">mean FK tip error<br>(median 9.1&nbsp;mm)</p></div>
+      <div class="column has-text-centered"><p class="stat">6.1&nbsp;mm</p><p class="stat-label">mean IK actuation error<br>over four cables</p></div>
+      <div class="column has-text-centered"><p class="stat">22&nbsp;%</p><p class="stat-label">lower FK error than<br>a memoryless MLP</p></div>
+      <div class="column has-text-centered"><p class="stat">&lt;&nbsp;1&nbsp;ms</p><p class="stat-label">per FK or IK call<br>(5-model ensemble, CPU)</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">The Manipulator</h2>
+    <div class="columns is-vcentered">
+      <div class="column is-4"><img class="cad" src="static/images/cad.jpg" alt="CAD model of one segment"></div>
+      <div class="column content">
+        <p>
+          The arm has five 3D-printed segments threaded by four cables (A, B, C, D) in a "+" layout,
+          pulled in antagonistic pairs by two servo-driven double pulleys. Rings between segments
+          hold the cables in place. Motion capture tracks the tip and markers on the cables, giving
+          tip position and orientation together with the four cable displacements.
+        </p>
+        <p class="caption">Left: CAD model of one segment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Method</h2>
+    <img class="figure" src="static/images/pipeline.png" alt="Pipeline: an LSTM maps a 5-frame actuation history to tip pose; an MDN maps current and previous pose plus previous actuation to cable commands">
+    <p class="caption has-text-centered">Kinematic modelling pipeline. FK (top): the LSTM maps a 5-frame actuation history to the tip pose. IK (bottom): the MDN maps the current and previous pose plus the previous actuation to cable commands.</p>
+
+    <div class="columns method-cards">
+      <div class="column">
+        <h3 class="title is-5">Continuous 6D rotation</h3>
+        <p>Euler angles suffer from gimbal lock and quaternions have a sign ambiguity that breaks
+        regression. Both models use the first two columns of the home-relative rotation matrix,
+        continuous everywhere on SO(3), and project back with Gram&ndash;Schmidt.</p>
+      </div>
+      <div class="column">
+        <h3 class="title is-5">FK: LSTM plant model</h3>
+        <p>Cable friction and compliance make the response history-dependent. A two-layer LSTM reads
+        the last 5 actuation frames (0.25&nbsp;s at 20&nbsp;Hz), chosen over 10 and 20 frames on the
+        validation split.</p>
+      </div>
+      <div class="column">
+        <h3 class="title is-5">IK: Mixture Density Network</h3>
+        <p>Many cable settings reach the same pose. An MDN with 16 Gaussian components models the
+        whole distribution of actuations instead of an average that may be physically unrealisable,
+        and answers in a single forward pass.</p>
+      </div>
+    </div>
+    <p class="has-text-centered ensemble-note">Each task uses an ensemble of five models (seeds 42, 7, 13, 99, 2024).</p>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Results</h2>
+    <p class="content">Both models are tested on two held-out diagonal trajectories that need all four cables at once
+    and were never seen in training (1,398 test sequences).</p>
+
+    <img class="figure" src="static/images/workspace.png" alt="Measured tip positions, top and side views; grey training cases, coloured held-out test cases">
+    <p class="caption has-text-centered">Measured tip positions in the motion-capture frame: top view (left) and side view (right). Grey: six training cases; colour: the two held-out test cases.</p>
+
+    <div class="columns">
+      <div class="column">
+        <h3 class="title is-5">Forward kinematics</h3>
+        <div class="table-wrap"><table class="table is-fullwidth is-narrow">
+          <thead><tr><th>Model</th><th>Mean</th><th>Median</th><th>p90</th></tr></thead>
+          <tbody>
+            <tr class="ours"><td>LSTM ensemble (Proposed)</td><td><b>18.0</b></td><td><b>9.1</b></td><td><b>42.4</b></td></tr>
+            <tr><td>Memoryless MLP</td><td>23.0</td><td>12.9</td><td>52.6</td></tr>
+            <tr><td>Constant curvature (PCC)</td><td>26.5</td><td>20.4</td><td>53.4</td></tr>
+          </tbody>
+        </table></div>
+        <p class="caption">Tip position error in mm.</p>
+      </div>
+      <div class="column">
+        <h3 class="title is-5">Inverse kinematics</h3>
+        <div class="table-wrap"><table class="table is-fullwidth is-narrow">
+          <thead><tr><th>Model</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Mean</th></tr></thead>
+          <tbody>
+            <tr class="ours"><td>MDN ensemble (Proposed)</td><td><b>6.02</b></td><td>4.37</td><td>6.01</td><td>7.99</td><td><b>6.10</b></td></tr>
+            <tr><td>Damped least squares</td><td>11.00</td><td><b>4.13</b></td><td><b>2.18</b></td><td><b>7.97</b></td><td>6.32</td></tr>
+            <tr><td>Jacobian pseudo-inverse</td><td>77.66</td><td>85.07</td><td>87.33</td><td>82.45</td><td>83.13</td></tr>
+          </tbody>
+        </table></div>
+        <p class="caption">Per-cable actuation error in mm (peak displacement 88&nbsp;mm). Damped least squares needs up to 50 iterations of 10 FK calls per command; the MDN needs one pass.</p>
+      </div>
+    </div>
+
+    <img class="figure narrow" src="static/images/fk_cdf.png" alt="Cumulative distribution of FK position and orientation errors">
+    <p class="caption has-text-centered">Cumulative distribution of FK errors on the test set. Left: tip position (median 9.1&nbsp;mm, mean 18.0&nbsp;mm). Right: geodesic orientation error.</p>
+
+    <div class="columns findings">
+      <div class="column">
+        <h3 class="title is-6">History helps</h3>
+        <p>The LSTM beats the memoryless MLP in every motion phase: loading 17.7 vs 22.5&nbsp;mm, unloading 22.2 vs 25.0&nbsp;mm, holding 17.6 vs 22.9&nbsp;mm.</p>
+      </div>
+      <div class="column">
+        <h3 class="title is-6">The models agree</h3>
+        <p>Feeding IK predictions back through FK gives 18.02&nbsp;mm mean error, indistinguishable from FK alone (18.03&nbsp;mm): the inverse adds no measurable error.</p>
+      </div>
+      <div class="column">
+        <h3 class="title is-6">Fast enough for control</h3>
+        <p>On an Apple M3 Pro CPU, FK takes 0.93&nbsp;ms and IK 0.42&nbsp;ms per frame for the five-model ensemble, well within a 50&nbsp;ms control step at 20&nbsp;Hz.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Limitations</h2>
+    <div class="content">
+      <p>The evaluation is quasi-static and small: eight recordings (about 4.7&nbsp;min at 20&nbsp;Hz), two held-out
+      test trajectories and lateral tip displacement up to about 140&nbsp;mm. Dynamic motion, larger bending,
+      payloads and drift across sessions are future work, as is closing the loop on the physical robot. The
+      models predict the tip pose only, not the full backbone shape.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="bibtex">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">BibTeX</h2>
+    <pre><code>@inproceedings{salvi2027flexible,
+  author    = {Salvi, Shrikant and Shetye, Anurag and Narwane, Vaibhav and Sinha, Arpita},
+  title     = {Data-Driven Kinematic Modelling of Cable-Driven Flexible Manipulators},
+  booktitle = {Indian Control Conference (ICC)},
+  year      = {2027}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <p>
+        Website adapted from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>,
+        licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
