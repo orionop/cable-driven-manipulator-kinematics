@@ -1,11 +1,11 @@
 # Data-Driven Kinematic Modelling of Cable-Driven Flexible Manipulators
 
-Shrikant Salvi<sup>1,2</sup>, [Anurag Shetye](https://anuragshetye-site.vercel.app)<sup>1</sup>, Vaibhav Narwane<sup>2</sup>, Arpita Sinha<sup>1</sup>
+Shrikant Salvi<sup>1,2</sup>, [Anurag Shetye](https://anuragshetye.com)<sup>1</sup>, Vaibhav Narwane<sup>2</sup>, Arpita Sinha<sup>1</sup>
 
 <sup>1</sup>Centre for Systems and Control, Indian Institute of Technology Bombay
 <sup>2</sup>Department of Mechanical Engineering, K. J. Somaiya College of Engineering
 
-Indian Control Conference (ICC) · [Project page](https://orionop.github.io/flexi-robot/)
+Indian Control Conference (ICC) · [Project page](https://orionop.github.io/cable-driven-manipulator-kinematics/)
 
 Code, data and trained models for learning the forward and inverse kinematics
 of a five-segment cable-driven flexible manipulator from motion capture.
