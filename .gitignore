@@ -15,3 +15,7 @@ __pycache__/
 *.out
 *.log.tex
 paper/*.log
+# Run logs and closed-loop simulation (kept locally, not released)
+*.log
+pipeline/SimClosedLoop.py
+pipeline/camera_ready/ensemble_analysis.*

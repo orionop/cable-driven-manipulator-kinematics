@@ -99,7 +99,7 @@ are already included, so steps 5 to 10 can be run directly.
 | 3 | `python Train_InverseNN_MDN_ActHist.py` | `inverse_mdn_acthist_{seed}.pt` (K = 8) | IK candidate |
 | 4 | `python camera_ready/select_hparams.py` | `camera_ready/select_hparams.json`, K = 4 / 16 and window 10 / 20 models | K = 16 and window 5, chosen on validation data |
 | 5 | `python camera_ready/k16_recompute.py` | `camera_ready/k16_recompute.json` | Table II (MDN row), IK→FK round trip |
-| 6 | `python Train_MLP_Baseline.py` | printed results (`mlp_baseline.log`) | Table I (MLP row) |
+| 6 | `python Train_MLP_Baseline.py` | printed results | Table I (MLP row) |
 | 7 | `python Baseline_PCC.py` | `pcc_baseline.json` | Table I (PCC row) |
 | 8 | `python Baseline_JacobianIK.py` and `python Baseline_JacobianIK_DLS.py` | `jacobian_baseline.json`, `jacobian_dls_baseline.json` | Table II (baseline rows) |
 | 9 | `python camera_ready/hysteresis.py` | `camera_ready/hysteresis.json` | Table III, history dependence |
