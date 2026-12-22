@@ -4,7 +4,7 @@ only: training cases in grey, the two held-out test cases in colour.
 Top view (x-y) and side view (x-z), sized for one IEEE column (3.5 in).
 
 Run from pipeline/:  python camera_ready/fig_workspace.py
-Output: ../paper/figures/fig-workspace-v2.{pdf,png}
+Output: camera_ready/fig-workspace-v2.{pdf,png}
 """
 
 import matplotlib
@@ -54,5 +54,5 @@ fig.legend(h, l, loc="lower center", ncol=3, frameon=False,
            bbox_to_anchor=(0.5, -0.02))
 fig.tight_layout(pad=0.3, w_pad=0.8, rect=(0, 0.1, 1, 1))
 for ext in ("pdf", "png"):
-    fig.savefig(f"../paper/figures/fig-workspace-v2.{ext}", dpi=300, bbox_inches="tight")
-print("Saved ../paper/figures/fig-workspace-v2.{pdf,png}")
+    fig.savefig(f"camera_ready/fig-workspace-v2.{ext}", dpi=300, bbox_inches="tight")
+print("Saved camera_ready/fig-workspace-v2.{pdf,png}")

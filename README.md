@@ -74,11 +74,9 @@ five-model ensembles on an Apple M3 Pro CPU.
 ## Repository layout
 
 ```
-paper/        camera-ready LaTeX source, PDF and figures
 pipeline/     data processing, training, baselines and evaluation (PyTorch)
   camera_ready/   hyperparameter selection, K = 16 results, history analysis,
                   timing and the workspace figure
-data/raw/     raw Qualisys recordings used by the pipeline
 hardware/     servo calibration (needs the Qualisys qtm SDK) and the
               Arduino joystick sketch used to record the data
 docs/         project page
@@ -86,11 +84,8 @@ docs/         project page
 
 ### Data
 
-`data/raw/Qualisys_FullNFinalData/` holds the eight recorded trajectories
-(two single-pair motions per cable pair and four diagonal combinations), and
-`data/raw/FlexBot_NEW_String_Combo/` the re-recorded single-pair cases. For
-each trajectory, `*.csv` holds the marker positions and `*_6D.csv` the
-rigid-body (6-DoF) tip pose.
+`pipeline/robot_data_new.csv` is the processed table used for training and testing. The raw motion-capture
+recordings are not included.
 
 ### Trained models
 
@@ -120,7 +115,7 @@ are already included, so steps 5 to 10 can be run directly.
 
 | Step | Command | Produces | Paper |
 |---|---|---|---|
-| 1 | `python DataPipeline_New.py` | `robot_data_new.csv`, `actuation_scaler_new.npy` | training and test data |
+| 1 | `python DataPipeline_New.py` (needs the raw recordings) | `robot_data_new.csv`, `actuation_scaler_new.npy` | training and test data |
 | 2 | `python Train_ForwardNN_LSTM.py` | `forward_lstm_{seed}.pt`, `norm_pos_lstm.npy` | FK ensemble |
 | 3 | `python Train_InverseNN_MDN_ActHist.py` | `inverse_mdn_acthist_{seed}.pt` (K = 8) | IK candidate |
 | 4 | `python camera_ready/select_hparams.py` | `camera_ready/select_hparams.json`, K = 4 / 16 and window 10 / 20 models | K = 16 and window 5, chosen on validation data |
@@ -130,9 +125,9 @@ are already included, so steps 5 to 10 can be run directly.
 | 8 | `python Baseline_JacobianIK.py` and `python Baseline_JacobianIK_DLS.py` | `jacobian_baseline.json`, `jacobian_dls_baseline.json` | Table II (baseline rows) |
 | 9 | `python camera_ready/hysteresis.py` | `camera_ready/hysteresis.json` | Table III, history dependence |
 | 10 | `python camera_ready/ensemble_timing.py` | `camera_ready/ensemble_timing.json` | inference times |
-| 11 | `python camera_ready/fig_workspace.py` | `paper/figures/fig-workspace-v2.{pdf,png}` | Fig. 5 |
+| 11 | `python camera_ready/fig_workspace.py` | `camera_ready/fig-workspace-v2.{pdf,png}` | Fig. 5 |
 
-The outputs of every step are included in the repository.
+The outputs of steps 1 to 10 are included in the repository.
 
 ## Citation
 
@@ -155,4 +150,4 @@ their support during data collection and experiments.
 
 ## License
 
-MIT, see `LICENSE`. It covers the code and the trained models, not the recordings in `data/raw/`.
+MIT, see `LICENSE`. It covers the code and the trained models.
