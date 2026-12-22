@@ -26,16 +26,15 @@
   &nbsp;·&nbsp;
   <a href="#setup">Setup</a>
   &nbsp;·&nbsp;
-  <a href="#reproducing-the-paper">Reproducing the paper</a>
+  <a href="#running">Running</a>
   &nbsp;·&nbsp;
   <a href="#citation">Citation</a>
   &nbsp;·&nbsp;
   <a href="#license">License</a>
 </p>
 
-Code, data and trained models for learning the forward and inverse kinematics
+Code and trained models for learning the forward and inverse kinematics
 of a five-segment cable-driven flexible manipulator from motion capture.
-This repository contains only what produces the results in the paper.
 
 ## Overview
 
@@ -74,18 +73,13 @@ five-model ensembles on an Apple M3 Pro CPU.
 ## Repository layout
 
 ```
-pipeline/     data processing, training, baselines and evaluation (PyTorch)
-  camera_ready/   hyperparameter selection, K = 16 results, history analysis,
-                  timing and the workspace figure
+pipeline/     data processing, training and evaluation (PyTorch)
+  camera_ready/   hyperparameter selection, K = 16 evaluation, timing and
+                  the workspace figure
 hardware/     servo calibration (needs the Qualisys qtm SDK) and the
               Arduino joystick sketch used to record the data
 docs/         project page
 ```
-
-### Data
-
-`pipeline/robot_data_new.csv` is the processed table used for training and testing. The raw motion-capture
-recordings are not included.
 
 ### Trained models
 
@@ -97,8 +91,7 @@ recordings are not included.
 | `pipeline/camera_ready/forward_lstm_W{10,20}_{seed}.pt` | FK LSTM with windows 10 and 20, used for selecting the window |
 
 The normalisation files (`norm_pos_lstm.npy`, `norm_X_mdn_acthist.npy`,
-`actuation_scaler_new.npy`) and the processed table `robot_data_new.csv` are
-included, so every evaluation runs without retraining.
+`actuation_scaler_new.npy`) are included.
 
 ## Setup
 
@@ -108,26 +101,20 @@ Tested with Python 3.9.
 pip install -r requirements.txt
 ```
 
-## Reproducing the paper
+## Running
 
-All commands run from `pipeline/`. Steps 1 to 4 retrain; the trained models
-are already included, so steps 5 to 10 can be run directly.
+All commands run from `pipeline/`. The motion-capture recordings are not included. The first command turns recordings
+placed in `data/raw/` into the table that the others read.
 
-| Step | Command | Produces | Paper |
-|---|---|---|---|
-| 1 | `python DataPipeline_New.py` (needs the raw recordings) | `robot_data_new.csv`, `actuation_scaler_new.npy` | training and test data |
-| 2 | `python Train_ForwardNN_LSTM.py` | `forward_lstm_{seed}.pt`, `norm_pos_lstm.npy` | FK ensemble |
-| 3 | `python Train_InverseNN_MDN_ActHist.py` | `inverse_mdn_acthist_{seed}.pt` (K = 8) | IK candidate |
-| 4 | `python camera_ready/select_hparams.py` | `camera_ready/select_hparams.json`, K = 4 / 16 and window 10 / 20 models | K = 16 and window 5, chosen on validation data |
-| 5 | `python camera_ready/k16_recompute.py` | `camera_ready/k16_recompute.json` | Table II (MDN row), IK→FK round trip |
-| 6 | `python Train_MLP_Baseline.py` | printed results | Table I (MLP row) |
-| 7 | `python Baseline_PCC.py` | `pcc_baseline.json` | Table I (PCC row) |
-| 8 | `python Baseline_JacobianIK.py` and `python Baseline_JacobianIK_DLS.py` | `jacobian_baseline.json`, `jacobian_dls_baseline.json` | Table II (baseline rows) |
-| 9 | `python camera_ready/hysteresis.py` | `camera_ready/hysteresis.json` | Table III, history dependence |
-| 10 | `python camera_ready/ensemble_timing.py` | `camera_ready/ensemble_timing.json` | inference times |
-| 11 | `python camera_ready/fig_workspace.py` | `camera_ready/fig-workspace-v2.{pdf,png}` | Fig. 5 |
-
-The outputs of steps 1 to 10 are included in the repository.
+| Command | What it does |
+|---|---|
+| `python DataPipeline_New.py` | builds the training and test table from the recordings |
+| `python Train_ForwardNN_LSTM.py` | trains the FK ensemble |
+| `python Train_InverseNN_MDN_ActHist.py` | trains the IK ensemble (K = 8) |
+| `python camera_ready/select_hparams.py` | selects K = 16 and window 5 on validation data |
+| `python camera_ready/k16_recompute.py` | evaluates the IK ensemble and the IK→FK round trip |
+| `python camera_ready/ensemble_timing.py` | measures inference time |
+| `python camera_ready/fig_workspace.py` | draws the workspace figure |
 
 ## Citation
 

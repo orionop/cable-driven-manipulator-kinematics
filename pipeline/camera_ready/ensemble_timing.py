@@ -1,24 +1,12 @@
 """
-Analyses on the SUBMITTED models (no retraining). Rules fixed before running.
+Analyses on the trained models (no retraining).
 
-1. Per-seed test errors (verifies the paper's 17.5-22.8 mm FK range and the
-   IK per-seed numbers; original script was not saved).
-
-2. MDN ensemble mode analysis (AE, R2 #4, R3 #3).
-   Each member k selects mu_k = mu of its highest-weight component.
-   - spread: mean over frames of the mean absolute deviation (mm, over
-     members and strings) of the selected means from their average.
-   - disagreement: fraction of frames where the largest pairwise distance
-     between selected means exceeds 10 mm (L2 over 4 strings).
-   - aggregations compared on the test set:
-       mean    = average of selected means (submitted method)
-       medoid  = the member whose selected mean has the smallest summed L2
-                 distance to the others (always one member's actual mode,
-                 so never an in-between command)
-   Both reported overall and on the disagreement frames.
-
-3. Inference timing (R2 #3). CPU, single frame, batch 1, M=5 ensemble.
-   50 warm-up calls, then 1000 timed calls; median and 95th percentile.
+1. Per-seed test errors of the FK and IK ensembles.
+2. MDN ensemble mode analysis: spread of the members' selected means, fraction
+   of frames where they disagree by more than 10 mm, and mean vs medoid
+   aggregation.
+3. Inference timing on CPU, single frame, five-model ensemble. 50 warm-up
+   calls, then 1000 timed calls; median and 95th percentile.
 """
 
 import json
@@ -32,7 +20,7 @@ import torch
 
 import sys, os
 sys.path.insert(0, os.getcwd())
-from Baseline_JacobianIK import ForwardLSTM
+from RoundTrip import ForwardLSTM
 from Train_InverseNN_MDN_ActHist import InverseMDN, mdn_predict
 
 SEEDS = [42, 7, 13, 99, 2024]

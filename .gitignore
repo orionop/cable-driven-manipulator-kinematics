@@ -22,3 +22,8 @@ pipeline/camera_ready/ensemble_analysis.*
 paper/
 data/raw/
 pipeline/camera_ready/fig-workspace-v2.*
+*.csv
+*.json
+pipeline/Baseline_*.py
+pipeline/Train_MLP_Baseline.py
+pipeline/camera_ready/hysteresis.py
