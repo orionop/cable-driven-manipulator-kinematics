@@ -1,3 +1,16 @@
+"""
+Turn Qualisys recordings into the table used for training and evaluation
+(robot_data_new.csv). See "Using your own recordings" in the README.
+
+Run from pipeline/:
+  python DataPipeline_New.py            keep the included actuation scale, for
+                                        use with the included models
+  python DataPipeline_New.py --train    compute the actuation scale from the
+                                        recordings, before training new models
+  --test-cases NAME [NAME ...]          recordings held out for testing
+"""
+
+import argparse
 import pandas as pd
 import numpy as np
 import glob
@@ -10,6 +23,8 @@ OUT_CSV      = "robot_data_new.csv"
 SCALER_FILE  = "actuation_scaler_new.npy"
 REF_FRAMES   = 100   # frames for home reference
 DOWNSAMPLE   = 5     # keep every Nth frame (100Hz → 20Hz)
+TEST_CASES   = ['FlexBot_ST_A+B(+) & C+D(-)_Combo',
+                'FlexBot_ST_A+D(-)& B+C(+)_Combo']   # test cases of the paper
 
 
 def parse_3d(fp, sep='\t'):
@@ -157,7 +172,8 @@ def fit_antagonistic_model():
         old_candidates = [f for f in glob.glob(os.path.join(DATA_DIR, '*.csv'))
                           if 'A&C(-)' in f and '_6D' not in f]
         if not old_candidates:
-            raise FileNotFoundError("No A&C(-) file found")
+            print("  No A&C(-) recording: frames with a lost marker are dropped")
+            return None, None
         f3d = old_candidates[0]
         f6d = f3d.replace('_String.csv', '_String_6D.csv')
         sep = '\t'
@@ -169,7 +185,7 @@ def fit_antagonistic_model():
     return slope, intercept
 
 
-def process():
+def process(train=False, test_cases=TEST_CASES):
     print("Building file list...")
     new_pairs = get_file_pairs(NEW_DATA_DIR, is_new=True)
     old_pairs = get_file_pairs(DATA_DIR,     is_new=False)
@@ -184,6 +200,14 @@ def process():
 
     all_pairs = new_pairs + old_kept
     print(f"  Total file pairs: {len(all_pairs)}")
+    if not all_pairs:
+        raise SystemExit(f"No recordings found in {DATA_DIR}. Expected pairs "
+                         "<name>_String.csv and <name>_String_6D.csv.")
+    labels  = [label for _, _, label, _ in all_pairs]
+    missing = [c for c in test_cases if c not in labels]
+    if missing:
+        raise SystemExit(f"Test recordings not found: {missing}\n"
+                         f"Choose from {labels} with --test-cases.")
 
     print("\nFitting A–C antagonistic model from A&C(-) file...")
     ac_slope, ac_intercept = fit_antagonistic_model()
@@ -201,10 +225,14 @@ def process():
     print(f"\nTotal frames:     {len(df)}  (downsampled from 100Hz → {100//DOWNSAMPLE}Hz)")
 
     # ── normalise ─────────────────────────────────────────────────────────
-    max_act = df[['act_A','act_B','act_C','act_D']].abs().max().max()
+    # The included models expect the included scale. Only new models get a new one.
+    if train:
+        max_act = df[['act_A','act_B','act_C','act_D']].abs().max().max()
+    else:
+        max_act = float(np.load(SCALER_FILE)[0])
     for m in 'ABCD':
         df[f'act_{m}_norm'] = df[f'act_{m}'] / max_act
-    print(f"Global max act:   {max_act:.2f} mm")
+    print(f"Actuation scale:  {max_act:.2f} mm ({'from the recordings' if train else 'included'})")
 
     # ── t-1 history ───────────────────────────────────────────────────────
     t1_cols = ['act_A_norm','act_B_norm','act_C_norm','act_D_norm',
@@ -215,14 +243,12 @@ def process():
     df = df.dropna().reset_index(drop=True)
     print(f"After t-1 drop:   {len(df)}")
 
-    # ── train / test split (hold out 2 unseen diagonal cases) ────────────
-    TEST_CASES = ['FlexBot_ST_A+B(+) & C+D(-)_Combo',
-                  'FlexBot_ST_A+D(-)& B+C(+)_Combo']
-    df['split'] = df['case'].apply(lambda c: 'test' if c in TEST_CASES else 'train')
+    # ── train / test split (whole recordings are held out) ───────────────
+    df['split'] = df['case'].apply(lambda c: 'test' if c in test_cases else 'train')
     train_df = df[df['split']=='train']
     test_df  = df[df['split']=='test']
     print(f"Train: {len(train_df)}  Test: {len(test_df)}")
-    print(f"Test cases: {TEST_CASES}")
+    print(f"Test cases: {test_cases}")
 
     # ── sanity checks ─────────────────────────────────────────────────────
     print("\nActuation ranges (mm):")
@@ -245,9 +271,16 @@ def process():
         print(f"  [{src}] {case}: {cnt}")
 
     df.to_csv(OUT_CSV, index=False)
-    np.save(SCALER_FILE, np.array([max_act]))
+    if train:
+        np.save(SCALER_FILE, np.array([max_act]))
     print(f"\nSaved: {OUT_CSV}  ({len(df)} rows)")
 
 
 if __name__ == '__main__':
-    process()
+    ap = argparse.ArgumentParser(description="Build the training and test table from recordings.")
+    ap.add_argument('--train', action='store_true',
+                    help="compute a new actuation scale, before training new models")
+    ap.add_argument('--test-cases', nargs='+', default=TEST_CASES, metavar='NAME',
+                    help="names of the recordings held out for testing")
+    args = ap.parse_args()
+    process(args.train, args.test_cases)

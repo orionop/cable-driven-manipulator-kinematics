@@ -103,8 +103,8 @@ pip install -r requirements.txt
 
 ## Running
 
-All commands run from `pipeline/`. The motion-capture recordings are not included. The first command turns recordings
-placed in `data/raw/` into the table that the others read.
+All commands run from `pipeline/`. The first command turns motion-capture recordings into the table that the
+others read. Recordings are not included; see [Using your own recordings](#using-your-own-recordings).
 
 | Command | What it does |
 |---|---|
@@ -115,6 +115,31 @@ placed in `data/raw/` into the table that the others read.
 | `python camera_ready/k16_recompute.py` | evaluates the IK ensemble and the IK→FK round trip |
 | `python camera_ready/ensemble_timing.py` | measures inference time |
 | `python camera_ready/fig_workspace.py` | draws the workspace figure |
+
+### Using your own recordings
+
+The method applies to four-string continuum arms recorded with motion capture. The included models are trained on
+our arm, so train new ones for yours.
+
+1. Record at 100 Hz with Qualisys. Track one marker on each string, named `ST_A` to `ST_D`, and a rigid body at the
+   tip, named `snake_tip`. Keep the arm at rest for the first second of each recording, which sets the home pose.
+   Leave out the markers of strings that are not pulled.
+2. Export each recording as tab-separated 3D and 6D files with headers, and put them in
+   `data/raw/Qualisys_FullNFinalData/` as `<name>_String.csv` and `<name>_String_6D.csv`.
+3. Build the table, naming the recordings to hold out for testing:
+   ```bash
+   python DataPipeline_New.py --train --test-cases "<name>" "<name>"
+   ```
+4. Train and evaluate:
+   ```bash
+   python Train_ForwardNN_LSTM.py
+   python Train_InverseNN_MDN_ActHist.py
+   python camera_ready/select_hparams.py
+   python camera_ready/k16_recompute.py
+   ```
+
+Training replaces the included models and normalisation files. To run the included models on recordings of the same
+arm, leave out `--train` in step 3, which keeps their actuation scale, and run only `k16_recompute.py` in step 4.
 
 ## Citation
 
