@@ -1,11 +1,37 @@
-# Data-Driven Kinematic Modelling of Cable-Driven Flexible Manipulators
+<p align="center">
+  <img src="docs/static/images/robot.jpg" height="380" alt="The five-segment cable-driven flexible manipulator with its pulley and servo drive">
+  &nbsp;
+  <img src="docs/static/images/bending.jpg" height="380" alt="The manipulator bending under cable actuation">
+  <br>
+  <sub>The five-segment cable-driven flexible manipulator, at rest and bending under cable actuation</sub>
+</p>
 
-Shrikant Salvi<sup>1,2</sup>, [Anurag Shetye](https://anuragshetye.com)<sup>1</sup>, Vaibhav Narwane<sup>2</sup>, Arpita Sinha<sup>1</sup>
+<h1 align="center">Data-Driven Kinematic Modelling of Cable-Driven Flexible Manipulators</h1>
 
-<sup>1</sup>Centre for Systems and Control, Indian Institute of Technology Bombay
-<sup>2</sup>Department of Mechanical Engineering, K. J. Somaiya College of Engineering
+<p align="center">Indian Control Conference (ICC) 2027</p>
 
-Indian Control Conference (ICC) · [Project page](https://orionop.github.io/cable-driven-manipulator-kinematics/)
+<h3 align="center">Shrikant Salvi<sup>1,2</sup>,&nbsp; Anurag Shetye<sup>1</sup>,&nbsp; Vaibhav Narwane<sup>2</sup>,&nbsp; Arpita Sinha<sup>1</sup></h3>
+
+<p align="center">
+  <sup>1</sup>Centre for Systems and Control, Indian Institute of Technology Bombay<br>
+  <sup>2</sup>Department of Mechanical Engineering, K. J. Somaiya College of Engineering
+</p>
+
+<p align="center">
+  <a href="https://orionop.github.io/cable-driven-manipulator-kinematics/">Project page</a>
+  &nbsp;·&nbsp;
+  <a href="https://orionop.github.io/cable-driven-manipulator-kinematics/static/papers/icc2027-cable-driven-flexible-manipulators.pdf">Paper</a>
+  &nbsp;·&nbsp;
+  <a href="#results">Results</a>
+  &nbsp;·&nbsp;
+  <a href="#setup">Setup</a>
+  &nbsp;·&nbsp;
+  <a href="#reproducing-the-paper">Reproducing the paper</a>
+  &nbsp;·&nbsp;
+  <a href="#citation">Citation</a>
+  &nbsp;·&nbsp;
+  <a href="#license">License</a>
+</p>
 
 Code, data and trained models for learning the forward and inverse kinematics
 of a five-segment cable-driven flexible manipulator from motion capture.
@@ -126,3 +152,7 @@ Mechanical Engineering, IIT Bombay), whose vision and foundational efforts
 were instrumental in initiating this research, and the members of the
 Autonomous Robots and Multi-robot Systems (ARMS) Laboratory, IIT Bombay, for
 their support during data collection and experiments.
+
+## License
+
+MIT, see `LICENSE`. It covers the code and the trained models, not the recordings in `data/raw/`.

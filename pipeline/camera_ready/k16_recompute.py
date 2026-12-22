@@ -6,7 +6,7 @@ submitted K=8 numbers; nothing else changes.
   - IK test MAE: overall, median, p90, per string (paper Table II)
   - ensemble mode analysis: pairwise L2 spread, per-string spread,
     disagreement (>10 mm), mean vs medoid aggregation
-  - IK->FK round trip with the submitted FK LSTM ensemble (SimClosedLoop)
+  - IK->FK round trip with the submitted FK LSTM ensemble (RoundTrip.py)
 """
 
 import functools
@@ -19,7 +19,7 @@ import pandas as pd
 import torch
 
 sys.path.insert(0, os.getcwd())
-import SimClosedLoop as SIM
+import RoundTrip as RT
 from Train_InverseNN_MDN_ActHist import InverseMDN, mdn_predict
 
 SEEDS = [42, 7, 13, 99, 2024]
@@ -93,14 +93,14 @@ def main():
         f"(disagreement frames: {m['mae_mean_agg_disagree_mm']:.2f} vs {m['mae_medoid_disagree_mm']:.2f})")
     log("  medoid per-string: " + "  ".join(f"{s}={m[f'medoid_{s}_mm']:.2f}" for s in 'ABCD'))
 
-    # round trip (SimClosedLoop procedure, IK models swapped for K=16)
-    fk_models, pos_mean, pos_std = SIM.load_fk()
-    seqs, pos_t, rot_t, pos_prev, rot_prev, act_prev = SIM.build_test_data(df)
+    # IK->FK round trip
+    fk_models, pos_mean, pos_std = RT.load_fk()
+    seqs, pos_t, rot_t, pos_prev, rot_prev, act_prev = RT.build_test_data(df)
     X_ik = torch.cat([pos_t, pos_prev, rot_t, rot_prev, act_prev], dim=1)
-    a_mm = torch.cat([SIM.ik_batch(ms, nx_mean, nx_std, max_act, X_ik[i:i + 512])
+    a_mm = torch.cat([RT.ik_batch(ms, nx_mean, nx_std, max_act, X_ik[i:i + 512])
                       for i in range(0, len(X_ik), 512)])
-    fk_in = torch.cat([seqs, (a_mm / max_act).unsqueeze(1)], dim=1)[:, -SIM.SEQ_LEN:, :]
-    pos = torch.cat([SIM.fk_batch(fk_models, pos_mean, pos_std, fk_in[i:i + 512])
+    fk_in = torch.cat([seqs, (a_mm / max_act).unsqueeze(1)], dim=1)[:, -RT.SEQ_LEN:, :]
+    pos = torch.cat([RT.fk_batch(fk_models, pos_mean, pos_std, fk_in[i:i + 512])
                      for i in range(0, len(fk_in), 512)])
     e = (pos - pos_t).norm(dim=1)
     es, _ = e.sort()
