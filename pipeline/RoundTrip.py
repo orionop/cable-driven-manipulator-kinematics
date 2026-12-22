@@ -1,7 +1,7 @@
 """
-IK->FK round trip on the test set: the IK ensemble predicts the actuation for each
-target pose, and the FK ensemble maps it back to a tip position. Used by
-camera_ready/k16_recompute.py.
+Load the trained FK and IK ensembles and run them. Evaluate.py uses these functions
+for the IK->FK round trip: the IK ensemble predicts the actuation for each target
+pose, and the FK ensemble maps it back to a tip position.
 """
 
 import numpy as np
@@ -43,6 +43,21 @@ def load_fk():
         m.eval()
         models.append(m)
     return models, pos_mean, pos_std
+
+
+def load_ik():
+    from Train_InverseNN_MDN_ActHist import InverseMDN
+    norm = np.load("norm_X_mdn_acthist.npy")   # shape (2, 22): [mean, std]
+    nx_mean = torch.tensor(norm[0], dtype=torch.float32)
+    nx_std  = torch.tensor(norm[1], dtype=torch.float32)
+    max_act = float(np.load("actuation_scaler_new.npy")[0])
+    models = []
+    for seed in SEEDS:
+        m = InverseMDN()
+        m.load_state_dict(torch.load(f"inverse_mdn_acthist_{seed}.pt", map_location="cpu"))
+        m.eval()
+        models.append(m)
+    return models, nx_mean, nx_std, max_act
 
 
 def ik_batch(models, nx_mean, nx_std, max_act, X):

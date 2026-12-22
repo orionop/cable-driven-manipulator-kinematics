@@ -6,7 +6,7 @@ from torch.utils.data import DataLoader, TensorDataset
 import json
 
 DEVICE     = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
-N_GAUSS    = 8
+N_GAUSS    = 16
 N_ENSEMBLE = 5
 SEEDS      = [42, 7, 13, 99, 2024]
 LOG2PI     = float(np.log(2 * np.pi))

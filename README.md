@@ -74,10 +74,7 @@ five-model ensembles on an Apple M3 Pro CPU.
 
 ```
 pipeline/     data processing, training and evaluation (PyTorch)
-  camera_ready/   hyperparameter selection, K = 16 evaluation, timing and
-                  the workspace figure
-hardware/     servo calibration (needs the Qualisys qtm SDK) and the
-              Arduino joystick sketch used to record the data
+hardware/     Arduino joystick sketch used to move the arm while recording
 docs/         project page
 ```
 
@@ -85,10 +82,8 @@ docs/         project page
 
 | Files | Model |
 |---|---|
-| `pipeline/forward_lstm_{seed}.pt` | FK LSTM, window 5 (paper model) |
-| `pipeline/camera_ready/inverse_mdn_acthist_K16_{seed}.pt` | IK MDN, K = 16 (paper model) |
-| `pipeline/inverse_mdn_acthist_{seed}.pt`, `camera_ready/inverse_mdn_acthist_K4_{seed}.pt` | IK MDN with K = 8 and K = 4, used for selecting K |
-| `pipeline/camera_ready/forward_lstm_W{10,20}_{seed}.pt` | FK LSTM with windows 10 and 20, used for selecting the window |
+| `pipeline/forward_lstm_{seed}.pt` | FK LSTM, window 5 |
+| `pipeline/inverse_mdn_acthist_{seed}.pt` | IK MDN, K = 16 |
 
 The normalisation files (`norm_pos_lstm.npy`, `norm_X_mdn_acthist.npy`,
 `actuation_scaler_new.npy`) are included.
@@ -110,11 +105,26 @@ others read. Recordings are not included; see [Using your own recordings](#using
 |---|---|
 | `python DataPipeline_New.py` | builds the training and test table from the recordings |
 | `python Train_ForwardNN_LSTM.py` | trains the FK ensemble |
-| `python Train_InverseNN_MDN_ActHist.py` | trains the IK ensemble (K = 8) |
-| `python camera_ready/select_hparams.py` | selects K = 16 and window 5 on validation data |
-| `python camera_ready/k16_recompute.py` | evaluates the IK ensemble and the IK→FK round trip |
-| `python camera_ready/ensemble_timing.py` | measures inference time |
-| `python camera_ready/fig_workspace.py` | draws the workspace figure |
+| `python Train_InverseNN_MDN_ActHist.py` | trains the IK ensemble |
+| `python Evaluate.py` | evaluates the IK ensemble and the IK→FK round trip |
+
+To call the trained models from your own code, also from `pipeline/`:
+
+```python
+import torch
+import RoundTrip as RT
+
+ik, x_mean, x_std, max_act = RT.load_ik()
+fk, p_mean, p_std = RT.load_fk()
+
+# target pose -> pull of each string in mm
+# x: (N, 22) = position (mm), previous position, 6D rotation, previous 6D rotation,
+#    previous actuation / max_act
+pulls = RT.ik_batch(ik, x_mean, x_std, max_act, x)
+
+# last 5 actuation frames -> tip position in mm; history: (N, 5, 4), actuation / max_act
+tip = RT.fk_batch(fk, p_mean, p_std, history)
+```
 
 ### Using your own recordings
 
@@ -134,12 +144,11 @@ our arm, so train new ones for yours.
    ```bash
    python Train_ForwardNN_LSTM.py
    python Train_InverseNN_MDN_ActHist.py
-   python camera_ready/select_hparams.py
-   python camera_ready/k16_recompute.py
+   python Evaluate.py
    ```
 
 Training replaces the included models and normalisation files. To run the included models on recordings of the same
-arm, leave out `--train` in step 3, which keeps their actuation scale, and run only `k16_recompute.py` in step 4.
+arm, leave out `--train` in step 3, which keeps their actuation scale, and run only `Evaluate.py` in step 4.
 
 ## Citation
 
