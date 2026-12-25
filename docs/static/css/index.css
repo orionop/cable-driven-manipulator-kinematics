@@ -1,47 +1,60 @@
 /* Adapted from the Nerfies project page (CC BY-SA 4.0). */
-:root { --ink: #222; --muted: #5a5a5a; --accent: #0072B2; --alt: #f5f6f8; --rule: #e4e6ea; }
+:root { --ink: #4a4a4a; --head: #363636; --muted: #6b6b6b; --band: #f5f5f5; --rule: #dbdbdb; }
 body { font-family: 'Noto Sans', sans-serif; color: var(--ink); background: #fff; }
-.publication-title { font-family: 'Google Sans', sans-serif !important; font-weight: 400 !important; line-height: 1.25; }
-.publication-title .title-sub { font-size: 0.78em; }
-.publication-authors { font-family: 'Google Sans', sans-serif; margin-top: .8rem; }
-.publication-authors:not(.affiliations) .author-block { color: hsl(204, 86%, 53%); }
-.publication-links .button { font-family: 'Google Sans', sans-serif; }
-.title, .subtitle, h2, h3 { font-family: 'Google Sans', sans-serif !important; }
-.title.is-3 { font-weight: 400; }
+.title, h2, h3 { font-family: 'Noto Sans', sans-serif; color: var(--head); font-weight: 600 !important; }
+.section { padding: 3rem 1.5rem 0; }
+.section#bibtex { padding-bottom: 3rem; }
+
+/* Header */
+.hero-body { padding: 4rem 1.5rem 2.5rem; }
+.publication-title { font-family: 'Google Sans', 'Noto Sans', sans-serif; line-height: 1.125 !important; }
+.publication-authors { font-family: 'Google Sans', 'Noto Sans', sans-serif; margin-top: .8rem; }
 .publication-authors .author-block { display: inline-block; margin: 0 .25rem; }
-.affiliations { color: var(--muted); }
+.publication-authors .author-block a { color: inherit; }
+.publication-authors .author-block a:hover { text-decoration: underline; }
 .affiliations .author-block { display: block; }
-.venue { margin-top: .5rem; color: var(--accent); font-weight: 500; }
+.venue { margin-top: .5rem; color: var(--head); font-weight: 600; }
 .publication-links { margin-top: 1.2rem; }
-.link-block { display: inline-block; margin: .25rem .2rem; }
-.teaser .hero-body { padding-top: 0; padding-bottom: 1.5rem; }
-.teaser img { width: 100%; border-radius: 8px; display: block; }
-.teaser .subtitle { margin-top: 1rem; font-size: 1.1rem; color: var(--muted); }
-.section.alt { background: var(--alt); }
-.title.is-3 { font-family: 'Google Sans', 'Noto Sans', sans-serif; }
-img.figure { width: 100%; display: block; margin: .5rem auto; background: #fff; border-radius: 6px; }
-img.figure.narrow { max-width: 760px; margin-top: 2rem; }
-.caption { font-size: .9rem; color: var(--muted); margin-bottom: 1.5rem; }
-.stats { margin-top: 1.5rem; }
-.stat { font-family: 'Google Sans', sans-serif; font-size: 2rem; font-weight: 500; color: var(--accent); }
-.stat-label { color: var(--muted); font-size: .9rem; }
-.method-cards { margin-top: 1rem; }
-.method-cards .column, .findings .column { background: #fff; border: 1px solid var(--rule); border-radius: 8px; margin: .4rem; padding: 1rem 1.1rem; }
-.section.alt .findings .column { background: #fff; }
-.ensemble-note { color: var(--muted); font-size: .9rem; margin-top: .6rem; }
-.table { font-size: .9rem; }
-.table tr.ours td { background: #eaf3fa; }
-pre { background: #fff; border: 1px solid var(--rule); border-radius: 6px; font-size: .85rem; }
-.footer { background: #fff; padding: 2rem 1.5rem; color: var(--muted); font-size: .85rem; }
-@media (max-width: 768px) {
-  .stat { font-size: 1.6rem; }
-  .table { font-size: .78rem; }
-  .table-wrap { overflow-x: auto; }
-}
-img.cad { max-height: 380px; width: auto; margin: 0 auto; display: block; border-radius: 6px; }
-@media (max-width: 768px) {
-  .teaser img { max-height: 60vh; object-fit: contain; }
-  .publication-title { font-size: 2rem !important; }
-}
-.publication-authors .author-block a, .publication-authors .author-block a:visited { color: hsl(204, 86%, 53%) !important; } .publication-authors .author-block a:hover { text-decoration: underline; }
+/* the same buttons as on the crossing-mpc project page */
+.publication-links .button { display: inline-flex; align-items: center; gap: .5em; height: auto; margin: 5px 2px; padding: .5em 1.25em;
+  border: 0; border-radius: 9999px; background: #363636; color: #fff; font: 400 1rem/1.5 'Google Sans', 'Noto Sans', sans-serif; }
+.publication-links .button:hover { background: #2f2f2f; color: #fff; }
+.publication-links .button svg { width: 1.1em; height: 1.1em; fill: currentColor; }
 .publication-links a.button:not([href]) { cursor: default; }
+
+/* Teaser */
+.teaser .hero-body { padding-top: 0; padding-bottom: 0; }
+.teaser img { width: 100%; display: block; }
+.teaser .subtitle { font-family: 'Google Sans', 'Noto Sans', sans-serif; margin-top: 1rem; font-size: 1.25rem; font-weight: 400 !important; line-height: 1.35; color: var(--ink); }
+
+/* Numbers, on a band over the full width */
+.stats { margin-top: 2rem; padding: 1.25rem 0; background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
+.stat { font-size: 1.75rem; font-weight: 600; color: var(--head); }
+.stat-label { font-size: .85rem; line-height: 1.4; }
+
+/* Figures and text columns */
+img.figure { width: 100%; display: block; margin: .5rem auto; }
+img.figure.narrow { max-width: 768px; margin-top: 2rem; }
+img.cad { max-height: 380px; width: auto; margin: 0 auto; display: block; }
+.caption, .ensemble-note { font-size: .875rem; color: var(--muted); }
+.caption { margin-bottom: 1.5rem; }
+.method-cards, .findings { margin-top: 1rem; }
+.method-cards .title, .findings .title { font-size: 1.25rem; margin-bottom: .75rem; }
+
+/* Tables */
+.table { color: var(--ink); font-size: .9rem; }
+.table th { color: var(--head) !important; font-weight: 600; }
+.table th, .table td { padding: .5em .6em !important; border-bottom: 1px solid var(--rule) !important; }
+.table th:not(:first-child), .table td:not(:first-child) { text-align: center; }
+.table tr.ours td { background: var(--band); color: var(--head); }
+.table-wrap { overflow-x: auto; }
+
+pre { background: var(--band); font-size: .875em; }
+.footer { background: #fafafa; padding: 3rem 1.5rem; font-size: .875rem; }
+
+@media (max-width: 768px) {
+  .hero-body { padding-top: 2.5rem; }
+  .publication-title { font-size: 2rem !important; }
+  .teaser img { max-height: 60vh; object-fit: contain; }
+  .table { white-space: nowrap; }
+}
